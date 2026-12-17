@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>红心搬运 · 网易云音乐 → Apple Music</title>
+<style>
+:root{
+  --bg:#f5f2ec;
+  --surface:#ffffff;
+  --surface-soft:#faf8f4;
+  --ink:#1d1b19;
+  --muted:#716b63;
+  --faint:#9a948b;
+  --line:#e9e3d9;
+  --line-strong:#dcd4c8;
+  --accent:#e5323f;
+  --accent-2:#f25562;
+  --accent-soft:#fff1f1;
+  --green:#177a4c;
+  --green-bg:#ebf8f0;
+  --amber:#a35a08;
+  --amber-bg:#fff5e2;
+  --danger:#b42318;
+  --danger-bg:#fef2f0;
+  --blue:#2557a7;
+  --blue-bg:#eef3ff;
+  --shadow:0 18px 50px rgba(48,35,20,.07),0 2px 6px rgba(48,35,20,.04);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 520px at 8% -8%,rgba(229,50,63,.10),transparent 62%),
+    radial-gradient(900px 480px at 96% 0%,rgba(255,160,90,.13),transparent 60%),
+    var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.app{max-width:1160px;margin:0 auto;padding:30px 22px 64px}
+
+/* offline banner */
+.offline-banner{
+  position:sticky;top:0;z-index:60;
+  background:#2a1414;color:#ffe9e7;border-bottom:1px solid #5a2626;
+  padding:10px 18px;font-size:13.5px;text-align:center;
+}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:50px;height:50px;flex:none;border-radius:16px;box-shadow:0 10px 24px rgba(29,27,25,.22);overflow:hidden}
+.brand h1{margin:0;font-size:23px;letter-spacing:.02em;font-weight:800}
+.brand p{margin:1px 0 0;color:var(--muted);font-size:13px}
+.privacy-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.72);border:1px solid var(--line);color:#5c554c;font-size:12.5px;
+  backdrop-filter:blur(8px);
+}
+.privacy-pill .dot{width:8px;height:8px;border-radius:50%;background:#2aa56a;box-shadow:0 0 0 4px rgba(42,165,106,.14)}
+
+/* steps */
+.steps{
+  list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  margin:0 0 22px;padding:8px;background:rgba(255,255,255,.74);border:1px solid var(--line);
+  border-radius:18px;backdrop-filter:blur(8px);
+}
+.step{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;position:relative;color:var(--faint);transition:background .2s,color .2s}
+.step .num{
+  width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-size:12.5px;font-weight:700;background:#eee9e1;color:#8b847a;border:1px solid transparent;
+}
+.step b{display:block;font-size:13.5px;font-weight:650;line-height:1.25}
+.step small{display:block;font-size:11.5px;color:var(--faint);margin-top:1px}
+.step.active{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(60,40,20,.07)}
+.step.active .num{background:var(--ink);color:#fff}
+.step.active small{color:var(--muted)}
+.step.done .num{background:var(--green-bg);color:var(--green)}
+.step.done b{color:#4f4941}
+
+/* cards */
+.card{
+  background:var(--surface);border:1px solid rgba(233,227,217,.9);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:28px 30px;margin-bottom:20px;
+}
+.card-head{margin-bottom:20px}
+.eyebrow{font-size:11.5px;font-weight:750;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.card h2{margin:0 0 6px;font-size:21px;font-weight:780;letter-spacing:.01em}
+.card-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:760px}
+.card-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* connect */
+.connect-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cred-panel{border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;background:var(--surface-soft);min-width:0}
+.cred-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.svc-icon{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.svc-icon svg{width:21px;height:21px;fill:currentColor}
+.svc-icon.netease{background:linear-gradient(145deg,#f0443e,#c91f2b)}
+.svc-icon.apple{background:linear-gradient(145deg,#fb5c74,#e9263f)}
+.cred-title{min-width:0;flex:1}
+.cred-title h3{margin:0;font-size:14.5px;font-weight:720;line-height:1.3}
+.cred-title p{margin:1px 0 0;font-size:12px;color:var(--muted)}
+.status-chip{
+  flex:none;font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:999px;
+  background:#f0ece5;color:#7c756b;border:1px solid transparent;white-space:nowrap;
+}
+.status-chip.ok{background:var(--green-bg);color:var(--green)}
+.field-label{display:block;font-size:12.5px;font-weight:650;color:#544e46;margin:0 0 6px}
+.text-input,.select-input{
+  width:100%;height:44px;border:1px solid var(--line-strong);border-radius:12px;background:#fff;
+  padding:0 13px;outline:none;transition:border-color .15s,box-shadow .15s;font-size:13.5px;
+}
+.text-input::placeholder{color:#a9a299}
+.text-input:focus,.select-input:focus{border-color:#e5323f;box-shadow:0 0 0 3px rgba(229,50,63,.12)}
+.text-input:disabled,.select-input:disabled{background:#f4f1ec;color:#9a948b;cursor:not-allowed}
+.select-wrap{position:relative}
+.storefront-row{margin-top:12px}
+.help{margin-top:12px;font-size:12.5px;color:var(--muted);background:#fff;border:1px dashed var(--line-strong);border-radius:12px;padding:0 12px}
+.help summary{cursor:pointer;padding:9px 0;font-weight:600;color:#5b544b;list-style:none;display:flex;align-items:center;gap:6px}
+.help summary::-webkit-details-marker{display:none}
+.help summary::before{content:"＋";font-weight:700;color:var(--accent);font-size:13px}
+.help[open] summary::before{content:"－"}
+.help ol{margin:0 0 11px;padding-left:19px}
+.help li{margin:3px 0}
+.help code{background:#f3efe8;border-radius:5px;padding:1px 5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:#3f3a34}
+.connect-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;flex-wrap:wrap}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#49433c;cursor:pointer;user-select:none}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.check .hint{margin:0;font-size:12px}
+.connect-actions{display:flex;gap:10px;flex-wrap:wrap}
+.fineprint{margin-top:14px;font-size:12px;color:var(--faint);line-height:1.6;word-break:break-all}
+.fineprint strong{color:var(--muted);font-weight:600}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 17px;
+  border-radius:12px;border:1px solid transparent;font-size:13.5px;font-weight:680;line-height:1;
+  transition:transform .12s,box-shadow .15s,background .15s,border-color .15s,opacity .15s;
+  white-space:nowrap;text-decoration:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.link-btn:focus-visible,summary:focus-visible,.tab:focus-visible{outline:2px solid #1d1b19;outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.primary{background:linear-gradient(135deg,#1f1c19,#38322c);color:#fff;box-shadow:0 8px 20px rgba(29,27,25,.18)}
+.btn.primary:hover:not(:disabled){box-shadow:0 10px 24px rgba(29,27,25,.25)}
+.btn.accent{background:linear-gradient(135deg,#e5323f,#f45662);color:#fff;box-shadow:0 10px 24px rgba(229,50,63,.26)}
+.btn.accent:hover:not(:disabled){box-shadow:0 12px 28px rgba(229,50,63,.34)}
+.btn.ghost{background:#fff;border-color:var(--line-strong);color:#3f3a34}
+.btn.ghost:hover:not(:disabled){background:#faf8f4;border-color:#cbc2b5}
+.btn.danger-ghost{background:transparent;border-color:transparent;color:#8b8379}
+.btn.danger-ghost:hover:not(:disabled){color:var(--danger);background:var(--danger-bg)}
+.btn.tiny{height:32px;padding:0 11px;border-radius:9px;font-size:12.5px;font-weight:650}
+.btn.small{height:36px;padding:0 13px;font-size:12.5px;border-radius:10px}
+.btn.wide{padding:0 22px;height:46px;font-size:14px}
+.link-btn{background:none;border:none;padding:0;color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:underline;text-decoration-color:rgba(229,50,63,.35);text-underline-offset:3px;white-space:nowrap}
+.link-btn:hover{text-decoration-color:var(--accent)}
+
+/* progress */
+.progress-box{margin-top:16px;border:1px solid var(--line);background:var(--surface-soft);border-radius:14px;padding:14px 16px}
+.progress-box[hidden]{display:none!important}
+.progress-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.progress-main{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.progress-icon{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:#8b8379;margin-top:1px}
+.progress-box.running .progress-icon{background:transparent;color:inherit}
+.progress-box.done .progress-icon{background:var(--green)}
+.progress-box.error .progress-icon{background:var(--danger)}
+.progress-box.warn .progress-icon{background:var(--amber)}
+.progress-title{font-size:13px;font-weight:680;line-height:1.45;color:#2f2b27;word-break:break-word}
+.progress-kicker{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:1px}
+.progress-box.error .progress-title{color:var(--danger)}
+.bar{height:7px;border-radius:999px;background:#e9e3da;overflow:hidden;margin-top:11px}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#e5323f,#ff8a64);transition:width .35s ease;min-width:0}
+.progress-box.done .bar-fill{background:linear-gradient(90deg,#1f9d64,#57c78e)}
+.progress-box.error .bar-fill{background:#d98b84}
+.progress-box.warn .bar-fill{background:#dda14a}
+.job-logs{margin:9px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted);display:grid;gap:2px}
+.job-logs li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job-logs li::before{content:"·";margin-right:6px;color:#b3aba0}
+.progress-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.spinner{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid #eadfd6;border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* callouts */
+.callout{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin-top:12px;border:1px solid transparent}
+.callout.warn{background:var(--amber-bg);color:#7c4708;border-color:#f3ddb6}
+.callout.info{background:var(--blue-bg);color:#284a86;border-color:#d6e2fb}
+.callout.error{background:var(--danger-bg);color:#8f2018;border-color:#f5cdc8}
+.callout b{font-weight:700}
+
+/* library */
+.library-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.library-count{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.library-count .big{font-size:34px;font-weight:820;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.library-count .label{font-size:14px;font-weight:650;color:#3f3a34}
+.library-count .sub{font-size:12.5px;color:var(--muted)}
+.library-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.library-note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.library-note strong{color:#3f3a34}
+
+/* results */
+.stat-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stat-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:620;background:#f5f2ed;color:#5d564c;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.stat-pill b{font-weight:780;color:#2f2b27}
+.stat-pill.selected{background:#1d1b19;color:#fff}
+.stat-pill.selected b{color:#fff}
+.stat-pill.ok{background:var(--green-bg);color:var(--green)}
+.stat-pill.warn{background:var(--amber-bg);color:var(--amber)}
+.stat-pill.off{background:#f1eee9;color:#777067}
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:#6b645b;font-size:12.5px;font-weight:640;padding:7px 11px;border-radius:9px}
+.tab span{font-size:11.5px;background:#efeae2;color:#6f685e;border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.tab:hover{background:#f6f2ec}
+.tab.active{background:#1d1b19;color:#fff}
+.tab.active span{background:rgba(255,255,255,.18);color:#fff}
+.toolbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pending-banner{background:var(--amber-bg);border:1px solid #f0d6a8;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:12.5px;color:#744409;line-height:1.6}
+.pending-banner code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(255,255,255,.65);padding:1px 5px;border-radius:5px;font-size:11.5px}
+.pending-banner b{font-weight:720}
+.table-wrap{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:760px;background:#fff}
+.results-card.locked .table-wrap{opacity:.62;pointer-events:none;filter:saturate(.85)}
+table.results{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:760px}
+table.results col.c-idx{width:46px}
+table.results col.c-src{width:33%}
+table.results thead th{
+  position:sticky;top:0;z-index:2;background:#faf8f4;text-align:left;font-size:11.5px;font-weight:700;
+  letter-spacing:.08em;color:#8d867c;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--line);
+}
+table.results td{padding:14px;border-bottom:1px solid #f0ece5;vertical-align:top}
+table.results tbody tr:last-child td{border-bottom:none}
+table.results tbody tr{transition:background .12s}
+table.results tbody tr:hover{background:#fcfaf7}
+tr.is-selected td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.col-idx{color:#a49d93;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;padding-top:16px!important}
+.song-title{font-size:14.5px;font-weight:700;line-height:1.4;color:#211e1b;overflow-wrap:anywhere}
+.song-sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;overflow-wrap:anywhere}
+.song-meta{font-size:11.5px;color:#a19a90;margin-top:4px;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;flex:none}
+.badge.success{background:var(--green-bg);color:var(--green)}
+.badge.selected{background:var(--blue-bg);color:var(--blue)}
+.badge.warning{background:var(--amber-bg);color:var(--amber)}
+.badge.neutral{background:#f1eee9;color:#817a70}
+.match-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.match-reason{font-size:12px;color:#847d73;line-height:1.5;overflow-wrap:anywhere}
+.match-controls{display:flex;align-items:center;gap:10px}
+.candidate-select{
+  flex:1;min-width:0;height:38px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;
+  padding:0 30px 0 11px;font-size:12.5px;font-weight:560;color:#2a2723;outline:none;
+  text-overflow:ellipsis;appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23756e64' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+.candidate-select:focus{border-color:#e5323f;box-shadow:0 0 0 3px rgba(229,50,63,.12)}
+.candidate-select:disabled{background-color:#f5f2ed;color:#958e84}
+tr.is-selected .candidate-select{border-color:#cdbfb3}
+.row-search{display:flex;gap:7px;align-items:center;margin-top:9px}
+.row-search .search-input{flex:1;min-width:0;height:34px;border:1px solid var(--line-strong);border-radius:9px;padding:0 10px;font-size:12.5px;outline:none;background:#fff}
+.row-search .search-input:focus{border-color:#e5323f;box-shadow:0 0 0 3px rgba(229,50,63,.1)}
+.empty-cell{text-align:center;padding:38px 20px!important;color:var(--muted);font-size:13.5px}
+.empty-cell b{display:block;color:#3f3a34;font-size:14.5px;margin-bottom:4px}
+
+/* apply panel */
+.apply-panel{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft);padding:18px}
+.apply-panel h3{margin:0 0 4px;font-size:15.5px;font-weight:750}
+.apply-panel .apply-lead{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.apply-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+.apply-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;flex-wrap:wrap}
+.apply-summary{font-size:12.5px;color:var(--muted);line-height:1.55;max-width:560px}
+.apply-summary strong{color:#3a352f}
+.apply-hint{font-size:12px;color:var(--amber);margin-top:6px}
+
+/* success */
+.success-card{text-align:center;padding:46px 30px 40px;background:
+  radial-gradient(600px 260px at 50% 0%,rgba(229,50,63,.09),transparent 70%),#fff}
+.success-icon{width:74px;height:74px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(145deg,#e5323f,#f86e62);box-shadow:0 16px 36px rgba(229,50,63,.28);color:#fff}
+.success-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.success-kicker{font-size:12px;font-weight:750;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.success-title{margin:0 0 8px;font-size:26px;font-weight:820;letter-spacing:-.01em}
+.success-name{font-size:16px;font-weight:680;color:#3f3a34;margin:0 0 24px;overflow-wrap:anywhere}
+.success-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto 22px}
+.stat-box{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 10px}
+.stat-box b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat-box span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.success-id{font-size:12px;color:var(--faint);margin:0 0 20px;word-break:break-all}
+.success-id code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f5f1eb;border-radius:6px;padding:2px 6px;color:#5f584e}
+.success-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.success-note{max-width:620px;margin:22px auto 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+
+/* toasts */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:9px;max-width:min(390px,calc(100vw - 36px))}
+.toast{
+  background:#211e1b;color:#fff;border-radius:13px;padding:11px 14px;font-size:13px;line-height:1.5;
+  box-shadow:0 16px 36px rgba(20,15,10,.25);animation:toastIn .22s ease;overflow-wrap:anywhere;
+}
+.toast.success{background:#145c3b}
+.toast.error{background:#8f1f17}
+.toast.info{background:#2c2925}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+
+/* footer */
+.foot{margin-top:26px;text-align:center;color:#9a9389;font-size:12px;line-height:1.7}
+
+@media (max-width:860px){
+  .app{padding:20px 14px 48px}
+  .card{padding:22px 18px;border-radius:18px}
+  .steps{grid-template-columns:1fr 1fr;gap:2px}
+  .step{padding:8px 10px}
+  .connect-grid,.apply-grid{grid-template-columns:1fr}
+  .success-stats{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .stat-box b{font-size:20px}
+  .brand h1{font-size:20px}
+  .privacy-pill{font-size:12px}
+  .library-count .big{font-size:29px}
+  .success-title{font-size:22px}
+  table.results{min-width:700px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div id="offline-banner" class="offline-banner" hidden>与本地服务的连接已断开。请确认启动窗口仍在运行，然后刷新本页。</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 50 50" width="50" height="50">
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff6a75"/><stop offset="1" stop-color="#e5323f"/>
+            </linearGradient>
+          </defs>
+          <rect width="50" height="50" rx="15" fill="#1d1b19"/>
+          <path d="M25 36.5c-.5 0-1-.2-1.4-.5C18.3 31.8 12 26.8 12 20.7 12 16.9 14.9 14 18.5 14c2.5 0 4.9 1.3 6.5 3.5 1.6-2.2 4-3.5 6.5-3.5 3.6 0 6.5 2.9 6.5 6.7 0 6.1-6.3 11.1-11.6 15.3-.4.3-.9.5-1.4.5Z" fill="url(#hg)"/>
+          <path d="M32.5 10.5v9.2m0-9.2 3.4-.8v8.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+        </svg>
+      </div>
+      <div>
+        <h1>红心搬运</h1>
+        <p>把网易云音乐「我喜欢的音乐」搬到 Apple Music 歌单</p>
+      </div>
+    </div>
+    <div class="privacy-pill"><span class="dot"></span>仅在本机运行 · 凭证不离开 127.0.0.1</div>
+  </header>
+
+  <ol class="steps" id="steps" aria-label="使用步骤">
+    <li class="step active" data-step="1"><span class="num">1</span><div><b>连接账号</b><small>粘贴两边的登录凭证</small></div></li>
+    <li class="step" data-step="2"><span class="num">2</span><div><b>读取并匹配</b><small>按标题、艺人、时长挑选版本</small></div></li>
+    <li class="step" data-step="3"><span class="num">3</span><div><b>确认结果</b><small>处理待确认与未匹配歌曲</small></div></li>
+    <li class="step" data-step="4"><span class="num">4</span><div><b>写入歌单</b><small>生成 Apple Music 歌单</small></div></li>
+  </ol>
+
+  <main>
+    <!-- 1. connect -->
+    <section class="card" id="connect-card" aria-labelledby="connect-title">
+      <div class="card-head">
+        <div class="eyebrow">第 1 步</div>
+        <h2 id="connect-title">连接两个账号</h2>
+        <p>只需粘贴两段登录凭证。它们只保存在这台电脑上，用于读取你的红心歌曲并在你的 Apple Music 资料库中创建歌单。</p>
+      </div>
+
+      <div class="connect-grid">
+        <div class="cred-panel">
+          <div class="cred-head">
+            <span class="svc-icon netease" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg></span>
+            <div class="cred-title"><h3>网易云音乐</h3><p>读取「我喜欢的音乐」</p></div>
+            <span class="status-chip" id="chip-netease">未连接</span>
+          </div>
+          <label class="field-label" for="netease-cookie">Cookie（包含 MUSIC_U）</label>
+          <input class="text-input" id="netease-cookie" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴完整 Cookie，或只粘贴 MUSIC_U 的值">
+          <details class="help">
+            <summary>怎么获取网易云 Cookie？</summary>
+            <ol>
+              <li>用电脑浏览器打开 <code>music.163.com</code> 并登录。</li>
+              <li>按 <code>F12</code> 打开开发者工具，切到 <b>Network（网络）</b>，刷新页面。</li>
+              <li>点任意一条 <code>music.163.com</code> 的请求，在 <b>Request Headers</b> 里找到 <code>Cookie:</code>，复制整行值（必须包含 <code>MUSIC_U=</code>）。</li>
+              <li>也可以到 <b>Application → Cookies → music.163.com</b>，只复制名为 <code>MUSIC_U</code> 那一项的值。</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="cred-panel">
+          <div class="cred-head">
+            <span class="svc-icon apple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg></span>
+            <div class="cred-title"><h3>Apple Music</h3><p>创建并写入你的资料库歌单</p></div>
+            <span class="status-chip" id="chip-apple">未配置</span>
+          </div>
+          <label class="field-label" for="apple-token">media-user-token</label>
+          <input class="text-input" id="apple-token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 media-user-token 的 Value">
+          <div class="storefront-row">
+            <label class="field-label" for="storefront">商店地区 <span style="font-weight:500;color:#9a948b">（开始匹配时会自动按你的账号校正）</span></label>
+            <select class="select-input" id="storefront">
+              <option value="cn">中国大陆 (cn)</option>
+              <option value="us">美国 (us)</option>
+              <option value="hk">中国香港 (hk)</option>
+              <option value="tw">中国台湾 (tw)</option>
+              <option value="jp">日本 (jp)</option>
+              <option value="sg">新加坡 (sg)</option>
+              <option value="my">马来西亚 (my)</option>
+              <option value="gb">英国 (gb)</option>
+              <option value="ca">加拿大 (ca)</option>
+              <option value="au">澳大利亚 (au)</option>
+              <option value="de">德国 (de)</option>
+              <option value="fr">法国 (fr)</option>
+              <option value="kr">韩国 (kr)</option>
+              <option value="in">印度 (in)</option>
+            </select>
+          </div>
+          <details class="help">
+            <summary>怎么获取 media-user-token？</summary>
+            <ol>
+              <li>用电脑浏览器打开 <code>music.apple.com</code>，登录你的 Apple ID（含双重认证）。</li>
+              <li>按 <code>F12</code> 打开开发者工具，切到 <b>Application（应用程序）</b> → <b>Cookies</b> → <code>https://music.apple.com</code>。</li>
+              <li>找到名为 <code>media-user-token</code> 的一行，双击复制它的 <b>Value</b>（值很长，别复制成 <code>devToken</code>）。</li>
+              <li>它等同于你音乐库的临时钥匙，约 6 个月有效；不要发给别人或提交到 Git。</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+
+      <div class="connect-row">
+        <label class="check" for="remember"><input type="checkbox" id="remember" checked><span>在本机记住登录凭证 <span class="hint">（未勾选时只保存在本次运行的内存中）</span></span></label>
+        <div class="connect-actions">
+          <button class="btn danger-ghost" id="btn-forget" type="button">清除凭证</button>
+          <button class="btn primary wide" id="btn-fetch" type="button">保存并读取红心歌曲</button>
+        </div>
+      </div>
+      <div class="fineprint" id="config-path-line"></div>
+      <div id="fetch-progress"></div>
+    </section>
+
+    <!-- 2. library -->
+    <section class="card" id="library-card" aria-labelledby="library-title" hidden>
+      <div class="card-head" style="margin-bottom:14px">
+        <div class="eyebrow">第 2 步</div>
+        <h2 id="library-title">你的红心歌曲</h2>
+      </div>
+      <div class="library-summary">
+        <div class="library-count">
+          <span class="big" id="library-number">0</span>
+          <span class="label">首红心歌曲</span>
+          <span class="sub" id="library-sub"></span>
+        </div>
+        <div class="library-actions">
+          <button class="btn ghost" id="btn-rematch" type="button" hidden>重新匹配全部</button>
+          <button class="btn accent wide" id="btn-match" type="button">开始匹配 Apple Music</button>
+        </div>
+      </div>
+      <p class="library-note" id="library-note"></p>
+      <div id="library-callout"></div>
+      <div id="match-progress"></div>
+    </section>
+
+    <!-- 3. results -->
+    <section class="card results-card" id="results-card" aria-labelledby="results-title" hidden>
+      <div class="card-head-row" style="margin-bottom:14px">
+        <div class="card-head" style="margin-bottom:0">
+          <div class="eyebrow">第 3 步</div>
+          <h2 id="results-title">确认匹配结果</h2>
+          <p>自动匹配只收录高置信度的版本。待确认的歌曲需要你从下拉框里选一个版本，或选择“不添加”跳过。Live、伴奏、Remix 等不同版本不会被自动混用。</p>
+        </div>
+      </div>
+
+      <div class="stat-row" id="plan-stats"></div>
+      <div class="pending-banner" id="pending-banner" hidden></div>
+
+      <div class="results-toolbar">
+        <div class="tabs" id="tabs" role="tablist" aria-label="筛选匹配结果"></div>
+        <div class="toolbar-right">
+          <button class="btn ghost small" id="btn-accept-review" type="button">全部采纳建议</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="results" aria-label="歌曲匹配列表">
+          <colgroup><col class="c-idx"><col class="c-src"><col></colgroup>
+          <thead><tr><th>#</th><th>网易云音乐</th><th>Apple Music 匹配</th></tr></thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+
+      <div class="apply-panel" id="apply-panel">
+        <h3>写入 Apple Music</h3>
+        <p class="apply-lead">会创建一个新的资料库歌单，写入过程中可以离开此页面；若中途被限流，已完成的匹配和已写入的歌曲都会被记住，可以从断点继续。</p>
+        <div class="apply-grid">
+          <div>
+            <label class="field-label" for="playlist-name">歌单名称</label>
+            <input class="text-input" id="playlist-name" type="text" maxlength="200" autocomplete="off">
+          </div>
+          <div>
+            <label class="field-label" for="playlist-desc">歌单描述 <span style="font-weight:500;color:#9a948b">（可选）</span></label>
+            <input class="text-input" id="playlist-desc" type="text" maxlength="300" autocomplete="off">
+          </div>
+        </div>
+        <div class="apply-actions">
+          <div>
+            <div class="apply-summary" id="apply-summary"></div>
+            <div class="apply-hint" id="apply-hint"></div>
+          </div>
+          <button class="btn accent wide" id="btn-apply" type="button">创建 Apple Music 歌单</button>
+        </div>
+        <div id="apply-progress"></div>
+      </div>
+    </section>
+
+    <!-- 4. success -->
+    <section class="card success-card" id="success-card" aria-labelledby="success-title" hidden>
+      <div class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+      <div class="success-kicker" id="success-kicker">歌单已创建</div>
+      <h2 class="success-title" id="success-title">红心歌曲已搬进 Apple Music</h2>
+      <p class="success-name" id="success-name"></p>
+      <div class="success-stats" id="success-stats"></div>
+      <p class="success-id" id="success-id"></p>
+      <div class="success-actions">
+        <a class="btn accent wide" id="success-link" href="#" target="_blank" rel="noopener noreferrer">在 Apple Music 中打开</a>
+        <button class="btn ghost wide" id="btn-again" type="button">再搬一次</button>
+      </div>
+      <p class="success-note">新歌单同步到 iPhone、iPad 或 Mac 上的 Apple Music 可能需要几十秒到几分钟，请耐心等待。<br>如果打开链接后没有立刻看到新歌单，可以稍后在 Apple Music App 的「资料库 → 歌单」中查找。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    本地工具 · 凭证只保存在你的电脑上 · 请勿把配置文件或 Cookie 分享给他人<br>
+    匹配规则：标题与别名 · 艺人 · 时长 · 专辑 · 版本标记（Live / 伴奏 / Remix / 重制等）
+  </footer>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const API_TOKEN = "__NTA_API_TOKEN__";
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+  const clip = (v, n) => { const a = Array.from(String(v == null ? "" : v)); return a.length <= n ? a.join("") : a.slice(0, Math.max(0, n - 1)).join("") + "…"; };
+
+  const els = {
+    steps: $("steps"), offline: $("offline-banner"),
+    connectCard: $("connect-card"), libraryCard: $("library-card"), resultsCard: $("results-card"), successCard: $("success-card"),
+    chipNetease: $("chip-netease"), chipApple: $("chip-apple"),
+    cookie: $("netease-cookie"), appleToken: $("apple-token"), storefront: $("storefront"), remember: $("remember"),
+    btnFetch: $("btn-fetch"), btnForget: $("btn-forget"), configLine: $("config-path-line"), fetchProgress: $("fetch-progress"),
+    libraryNumber: $("library-number"), librarySub: $("library-sub"), libraryNote: $("library-note"), libraryCallout: $("library-callout"),
+    btnMatch: $("btn-match"), btnRematch: $("btn-rematch"), matchProgress: $("match-progress"),
+    planStats: $("plan-stats"), pendingBanner: $("pending-banner"), tabs: $("tabs"), btnAccept: $("btn-accept-review"),
+    resultsBody: $("results-body"), playlistName: $("playlist-name"), playlistDesc: $("playlist-desc"),
+    applySummary: $("apply-summary"), applyHint: $("apply-hint"), btnApply: $("btn-apply"), applyProgress: $("apply-progress"),
+    successKicker: $("success-kicker"), successTitle: $("success-title"), successName: $("success-name"),
+    successStats: $("success-stats"), successId: $("success-id"), successLink: $("success-link"), btnAgain: $("btn-again"),
+    toasts: $("toasts")
+  };
+
+  let S = null;
+  let P = null;                 // loaded plan payload
+  let loadedRev = -1;
+  let filter = "all";
+  let lastTableKey = null;
+  let pollTimer = null;
+  let pollInFlight = false;
+  let liveJobId = null;
+  let cancelRequestedId = null;
+  let syncBusy = false;
+  let lastFetchedStamp = null;
+  let lastPendingId = null;
+
+  const TABS = [
+    ["all", "全部"], ["matched", "自动匹配"], ["review", "待确认"], ["unmatched", "未匹配"], ["selected", "已选择"]
+  ];
+
+  function isBusy(){ return !!(S && S.job && S.job.status === "running") || syncBusy; }
+  function hasPending(){ return !!(S && S.pending); }
+
+  async function api(path, opts){
+    opts = opts || {};
+    const init = { method: opts.method || "GET", headers: { "X-API-Token": API_TOKEN } };
+    if (opts.body !== undefined){
+      init.headers["Content-Type"] = "application/json";
+      init.body = typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body);
+    }
+    let res;
+    try { res = await fetch(path, init); }
+    catch (e) { throw new Error("无法连接本地服务，请确认启动窗口仍在运行，然后刷新本页。"); }
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.ok === false){
+      throw new Error((data && data.error) || ("请求失败（HTTP " + res.status + "）"));
+    }
+    return data;
+  }
+
+  function toast(message, type, ms){
+    const el = document.createElement("div");
+    el.className = "toast " + (type || "info");
+    el.textContent = message;
+    els.toasts.appendChild(el);
+    while (els.toasts.children.length > 4) els.toasts.removeChild(els.toasts.firstElementChild);
+    setTimeout(function(){ el.style.opacity = "0"; el.style.transform = "translateY(6px)"; el.style.transition = "all .2s"; setTimeout(function(){ el.remove(); }, 220); }, ms || 4200);
+  }
+
+  function showOffline(on){ els.offline.hidden = !on; }
+
+  /* ------------------------------------------------------------ state sync */
+  async function loadPlan(force){
+    if (!S || !S.plan || !S.plan.exists){ P = null; loadedRev = S && S.plan ? S.plan.rev : -1; return; }
+    if (!force && P && loadedRev === S.plan.rev) return;
+    const data = await api("/api/plan");
+    P = data.plan || null;
+    loadedRev = data.plan ? data.plan.rev : S.plan.rev;
+  }
+
+  async function absorb(state, opts){
+    opts = opts || {};
+    const prevJob = S ? S.job : null;
+    S = state;
+    const job = S.job;
+    if (job && job.status === "running"){ liveJobId = job.id; schedulePoll(650); }
+    const jobRunning = !!(job && job.status === "running");
+    if (S.plan && S.plan.exists){
+      if (!jobRunning || opts.forcePlan){ await loadPlan(!!opts.forcePlan); }
+    } else {
+      P = null;
+      loadedRev = S.plan ? S.plan.rev : -1;
+      lastTableKey = null;
+    }
+    render();
+    if (prevJob && job && prevJob.id === job.id && prevJob.status === "running" && job.status !== "running"){
+      await afterJobFinished(job);
+    }
+  }
+
+  async function refreshAll(forcePlan){
+    try {
+      const data = await api("/api/state");
+      showOffline(false);
+      await absorb(data.state, { forcePlan: !!forcePlan });
+    } catch (e) {
+      showOffline(true);
+      toast(e.message, "error", 5000);
+    }
+  }
+
+  async function afterJobFinished(job){
+    cancelRequestedId = null;
+    if (job.status === "error"){ toast(job.error || job.message || "任务中断", "error", 6500); }
+    else if (job.status === "done"){ toast(job.message || "任务完成", "success", 4200); }
+    else if (job.status === "cancelled"){ toast(job.message || "任务已取消", "info", 4200); }
+    await refreshAll(true);
+    let targetId = "";
+    if (job.kind === "fetch" && job.status === "done") targetId = "library-card";
+    if (job.kind === "match" && job.status !== "error") targetId = "results-card";
+    if (targetId){
+      const target = document.getElementById(targetId);
+      if (target && !target.hidden) setTimeout(function(){ target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
+    }
+  }
+
+  function schedulePoll(ms){
+    if (pollTimer) return;
+    pollTimer = setTimeout(pollOnce, ms || 650);
+  }
+
+  async function pollOnce(){
+    pollTimer = null;
+    if (pollInFlight){ schedulePoll(250); return; }
+    pollInFlight = true;
+    let keepPolling = false;
+    try {
+      const data = await api("/api/state");
+      showOffline(false);
+      await absorb(data.state);
+      if (data.state.job && data.state.job.status === "running") keepPolling = true;
+    } catch (e) {
+      showOffline(true);
+      if (S && S.job && S.job.status === "running") keepPolling = true;
+    } finally { pollInFlight = false; }
+    if (keepPolling) schedulePoll(650);
+  }
+
+  /* ------------------------------------------------------------ rendering */
+  function render(){
+    if (!S) return;
+    renderSteps();
+    renderVisibility();
+    renderConnect();
+    renderLibrary();
+    renderResultsMeta();
+    renderResultsTable();
+    renderSuccess();
+  }
+
+  function renderSteps(){
+    const hasSongs = !!(S.songs);
+    const plan = S.plan || {};
+    const complete = !!(plan.exists && plan.songs_total > 0 && plan.total >= plan.songs_total);
+    const done = !!S.result;
+    const job = S.job || {};
+    const fetching = !!(job.kind === "fetch" && job.status === "running");
+    const applying = !!(job.kind === "apply" && job.status === "running");
+    const active = fetching ? 2 : ((done || applying) ? 4 : (complete ? 3 : (hasSongs ? 2 : 1)));
+    Array.from(els.steps.querySelectorAll(".step")).forEach(function(li){
+      const n = Number(li.dataset.step);
+      let isDone = false;
+      if (n === 1 && hasSongs) isDone = true;
+      if (n === 2 && complete) isDone = true;
+      if (n === 3 && (done || applying)) isDone = true;
+      if (n === 4 && done) isDone = true;
+      li.classList.toggle("done", isDone && n !== active);
+      li.classList.toggle("active", n === active);
+      const num = li.querySelector(".num");
+      if (num) num.textContent = (isDone && n !== active) ? "✓" : String(n);
+    });
+  }
+
+  function renderVisibility(){
+    const job = S.job;
+    const fetchRunning = !!(job && job.kind === "fetch" && job.status === "running");
+    const showSuccess = !!S.result && !fetchRunning;
+    const showConnect = !showSuccess;
+    const showLibrary = showConnect && !!S.songs;
+    const matchRunningFirst = !!(job && job.kind === "match" && job.status === "running" && !P);
+    const showResults = showConnect && !S.result && !!(P && P.exists) && ((P.entries || []).length > 0 || !matchRunningFirst);
+    els.successCard.hidden = !showSuccess;
+    els.connectCard.hidden = !showConnect;
+    els.libraryCard.hidden = !showLibrary;
+    els.resultsCard.hidden = !showResults;
+  }
+
+  function jobProgressHtml(job, kind){
+    if (!job || job.kind !== kind) return "";
+    const visible = job.status === "running" || job.status === "error" || job.status === "cancelled" || job.id === liveJobId;
+    if (!visible) return "";
+    const tone = job.status === "error" ? "error" : (job.status === "done" ? "done" : (job.status === "cancelled" ? "warn" : "running"));
+    const pct = job.status === "done" ? 100 : Math.max(0, Math.min(100, job.percent || 0));
+    const kicker = job.status === "error" ? "任务中断" : (job.status === "cancelled" ? "已取消" : (job.status === "done" ? "完成" : (kind === "fetch" ? "读取红心" : (kind === "match" ? "逐首匹配" : "写入歌单"))));
+    const icon = job.status === "running" ? '<span class="spinner" aria-hidden="true"></span>' : (job.status === "done" ? "✓" : (job.status === "error" ? "!" : "■"));
+    const text = job.status === "error" ? (job.error || job.message) : job.message;
+    const logs = (job.logs || []).slice(-4);
+    let logsHtml = "";
+    if (logs.length){
+      logsHtml = '<ul class="job-logs">' + logs.map(function(l){ return "<li>" + esc(clip(l.text, 120)) + "</li>"; }).join("") + "</ul>";
+    }
+    let cancel = "";
+    if (job.cancellable){
+      const requested = cancelRequestedId === job.id;
+      cancel = '<div class="progress-foot"><button type="button" class="btn tiny ghost" data-action="cancel-job"' + (requested ? ' disabled' : '') + '>' + (requested ? "正在取消…" : "取消匹配") + '</button></div>';
+    }
+    return '<div class="progress-box ' + tone + '" role="status">' +
+      '<div class="progress-head"><div class="progress-main"><span class="progress-icon" aria-hidden="true">' + icon + '</span><div><div class="progress-kicker">' + esc(kicker) + '</div><div class="progress-title">' + esc(text) + '</div></div></div></div>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      logsHtml + cancel + '</div>';
+  }
+
+  function renderConnect(){
+    const c = S.credentials;
+    els.chipNetease.textContent = c.has_netease ? ("已连接" + (c.netease_nickname ? " · " + c.netease_nickname : (c.netease_uid ? " · UID " + c.netease_uid : ""))) : "未连接";
+    els.chipNetease.className = "status-chip" + (c.has_netease ? " ok" : "");
+    els.chipApple.textContent = c.has_apple ? ("已配置 · " + String(c.storefront || "").toUpperCase()) : "未配置";
+    els.chipApple.className = "status-chip" + (c.has_apple ? " ok" : "");
+
+    els.cookie.placeholder = c.has_netease ? "已保存，留空保持不变" + (c.netease_source === "env" ? "（来自环境变量）" : "") : "粘贴完整 Cookie，或只粘贴 MUSIC_U 的值";
+    els.appleToken.placeholder = c.has_apple ? "已保存，留空保持不变" + (c.apple_source === "env" ? "（来自环境变量）" : "") : "粘贴 media-user-token 的 Value";
+
+    if (!els.storefront.contains(els.storefront.querySelector('option[value="' + c.storefront + '"]'))){
+      const opt = document.createElement("option");
+      opt.value = c.storefront; opt.textContent = c.storefront;
+      els.storefront.appendChild(opt);
+    }
+    els.storefront.value = c.storefront;
+    els.remember.checked = !!c.remember;
+
+    const busy = isBusy();
+    els.cookie.disabled = busy;
+    els.appleToken.disabled = busy;
+    els.storefront.disabled = busy;
+    els.remember.disabled = busy;
+    els.btnForget.disabled = busy || (!c.has_netease && !c.has_apple && !S.songs);
+    const fetching = !!(S.job && S.job.kind === "fetch" && S.job.status === "running");
+    els.btnFetch.disabled = busy;
+    els.btnFetch.textContent = fetching ? "正在读取红心歌曲…" : (c.has_netease || S.songs ? "重新读取红心歌曲" : "保存并读取红心歌曲");
+
+    let line = "本机配置：<strong>" + esc(c.config_path) + "</strong>";
+    if (!c.remember) line += " · 当前未开启“记住凭证”，关闭本次运行后需重新填写。";
+    if (c.config_warning) line += ' · <span style="color:#b42318">' + esc(c.config_warning) + '</span>';
+    els.configLine.innerHTML = line;
+
+    els.fetchProgress.innerHTML = jobProgressHtml(S.job, "fetch");
+  }
+
+  function renderLibrary(){
+    if (!S.songs) { els.libraryCard.hidden = true; return; }
+    const songs = S.songs;
+    els.libraryNumber.textContent = String(songs.count);
+    const parts = [];
+    if (songs.playlist_name) parts.push("来自「" + songs.playlist_name + "」");
+    if (songs.nickname) parts.push(songs.nickname);
+    els.librarySub.textContent = parts.join(" · ");
+
+    const plan = S.plan || {};
+    const exists = !!plan.exists;
+    const completed = exists ? Number(plan.total || 0) : 0;
+    const totalSongs = Number(songs.count || 0);
+    const remaining = Math.max(0, totalSongs - completed);
+    const planComplete = exists && completed >= totalSongs && totalSongs > 0;
+
+    let note = "";
+    if (!hasPending() && totalSongs === 0) note = "没有读取到红心歌曲。请确认网易云账号的「我喜欢的音乐」中已有歌曲。";
+    else if (!exists) note = "点击右侧按钮，程序会逐首在 Apple Music 曲库里查找对应版本并打分，不会对曲库做任何改动。";
+    else if (planComplete) note = "匹配已完成。请在下方逐首确认结果，尤其是标为“待确认”的歌曲，然后写入歌单。";
+    else note = "已匹配 <strong>" + completed + " / " + totalSongs + "</strong> 首，还有 " + remaining + " 首未完成。可以继续匹配，已完成的进度和手动选择都会保留。";
+    if (songs.missing && songs.missing.length) note += ' <span style="color:#a35a08">另有 ' + songs.missing.length + " 首网易云未返回详情，已跳过。</span>";
+    els.libraryNote.innerHTML = note;
+
+    els.libraryCallout.innerHTML = "";
+    if (!S.credentials.has_apple){
+      els.libraryCallout.innerHTML = '<div class="callout warn"><span>⚠</span><span>还差 Apple Music 登录凭证：请在第 1 步填写 <b>media-user-token</b> 后再开始匹配。</span></div>';
+    } else if (completed === 0 && exists && !planComplete && S.job && S.job.status === "error"){
+      els.libraryCallout.innerHTML = '<div class="callout warn"><span>⏸</span><span>匹配在中途停下了。修复上面的提示后，点击“继续匹配”即可从断点接着跑。</span></div>';
+    }
+
+    const running = isBusy();
+    const matchRunning = !!(S.job && S.job.kind === "match" && S.job.status === "running");
+    els.btnMatch.hidden = planComplete;
+    els.btnMatch.disabled = running || !S.credentials.has_apple || totalSongs === 0;
+    if (!exists) els.btnMatch.textContent = "开始匹配 Apple Music";
+    else if (remaining > 0) els.btnMatch.textContent = "继续匹配剩余 " + remaining + " 首";
+    else els.btnMatch.textContent = "开始匹配 Apple Music";
+    if (matchRunning) els.btnMatch.textContent = "正在匹配…";
+
+    els.btnRematch.hidden = !(exists && completed > 0);
+    els.btnRematch.disabled = running || !S.credentials.has_apple;
+    els.matchProgress.innerHTML = jobProgressHtml(S.job, "match");
+  }
+
+  function summaryOf(){
+    const sum = (P && P.summary) || (S && S.plan) || {};
+    const matched = sum.matched || 0;
+    const review = sum.review || 0;
+    const unmatched = sum.unmatched || 0;
+    return {
+      total: sum.total || 0,
+      songs_total: sum.songs_total || 0,
+      matched: matched,
+      review: review,
+      unmatched: unmatched,
+      review_pending: sum.review_pending != null ? sum.review_pending : review,
+      unmatched_pending: sum.unmatched_pending != null ? sum.unmatched_pending : unmatched,
+      selected: sum.selected || 0
+    };
+  }
+
+  function syncPlaylistInputs(){
+    if (!S || !S.songs) return;
+    const stamp = S.songs.fetched_at || "";
+    if (lastFetchedStamp !== stamp){
+      lastFetchedStamp = stamp;
+      if (S.defaults){
+        els.playlistName.value = S.defaults.playlist_name || "";
+        els.playlistDesc.value = S.defaults.playlist_description || "";
+      }
+      lastPendingId = null;
+    }
+    if (S.pending && S.pending.playlist_id !== lastPendingId){
+      lastPendingId = S.pending.playlist_id;
+      if (S.pending.name) els.playlistName.value = S.pending.name;
+      if (typeof S.pending.description === "string") els.playlistDesc.value = S.pending.description;
+    }
+  }
+
+  function renderResultsMeta(){
+    if (!P || !P.exists || S.result) return;
+    const sum = summaryOf();
+    const pendingCount = Math.max(0, sum.songs_total - sum.total);
+    let stats = "";
+    stats += '<span class="stat-pill selected"><b>' + sum.selected + '</b> 首已选择</span>';
+    stats += '<span class="stat-pill ok"><b>' + sum.matched + '</b> 自动匹配</span>';
+    stats += '<span class="stat-pill ' + (sum.review_pending > 0 ? "warn" : "off") + '"><b>' + sum.review_pending + '</b> 待确认</span>';
+    stats += '<span class="stat-pill ' + (sum.unmatched_pending > 0 ? "warn" : "off") + '"><b>' + sum.unmatched_pending + '</b> 未匹配</span>';
+    if (pendingCount > 0) stats += '<span class="stat-pill warn">还有 <b>' + pendingCount + '</b> 首未匹配</span>';
+    els.planStats.innerHTML = stats;
+
+    const counts = { all: sum.total, matched: sum.matched, review: sum.review_pending, unmatched: sum.unmatched_pending, selected: sum.selected };
+    els.tabs.innerHTML = TABS.map(function(t){
+      return '<button type="button" role="tab" aria-selected="' + (filter === t[0] ? "true" : "false") + '" class="tab' + (filter === t[0] ? " active" : "") + '" data-filter="' + t[0] + '">' + t[1] + '<span>' + (counts[t[0]] || 0) + '</span></button>';
+    }).join("");
+
+    const busy = isBusy();
+    els.btnAccept.disabled = busy || sum.review_pending === 0;
+    els.btnAccept.textContent = sum.review_pending > 0 ? "全部采纳建议（" + sum.review_pending + " 首）" : "没有待确认的歌曲";
+
+    if (S.pending){
+      els.pendingBanner.hidden = false;
+      els.pendingBanner.innerHTML = '<b>上次写入中途停下了。</b> 本次已向歌单 <code>' + esc(S.pending.playlist_id) + '</code> 写入 ' + S.pending.added + ' 首（目标 ' + S.pending.total + ' 首）。' +
+        '点击下方“继续写入剩余歌曲”会写入同一个歌单，程序会先读出歌单里已有的歌曲并自动跳过，不会重复添加。';
+    } else {
+      els.pendingBanner.hidden = true;
+      els.pendingBanner.innerHTML = "";
+    }
+
+    syncPlaylistInputs();
+    updateApplyControls();
+
+    els.applyProgress.innerHTML = jobProgressHtml(S.job, "apply");
+    els.resultsCard.classList.toggle("locked", busy);
+  }
+
+  function updateApplyControls(){
+    if (!P || !P.exists || !S) return;
+    const sum = summaryOf();
+    const busy = isBusy();
+    const pending = hasPending();
+    const hasApple = !!S.credentials.has_apple;
+    const name = els.playlistName.value.trim();
+    const sel = sum.selected;
+
+    let text = "";
+    if (sel === 0){
+      text = "还没有选中任何歌曲。请在列表中为歌曲选择候选版本，或点击上方的“全部采纳建议”。";
+    } else if (pending){
+      text = "将继续写入同一个歌单 <code>" + esc(S.pending.playlist_id) + "</code>，歌单里已有的歌曲会自动跳过，只补写缺少的歌曲。";
+    } else {
+      text = "将创建新歌单并写入 <strong>" + sel + "</strong> 首歌曲，按每批最多 100 首分 <strong>" + Math.ceil(sel / 100) + "</strong> 批提交。";
+    }
+    els.applySummary.innerHTML = text;
+
+    let hint = "";
+    if (!hasApple) hint = "尚未配置 Apple Music 登录凭证（media-user-token）。";
+    else if (!name) hint = "请填写歌单名称。";
+    els.applyHint.textContent = hint;
+
+    let label = pending ? "继续写入剩余歌曲" : "创建 Apple Music 歌单";
+    if (sel > 0) label += "（" + sel + " 首）";
+    if (sel === 0) label = "请先选择歌曲";
+    if (busy) label = "正在处理…";
+    els.btnApply.textContent = label;
+    els.btnApply.disabled = busy || !hasApple || sel === 0 || !name;
+  }
+
+  function optionLabel(c){
+    let s = c.title + " — " + c.artist;
+    if (c.album) s += " · " + c.album;
+    s += "（" + Math.round(Number(c.score) || 0) + " 分）";
+    return clip(s, 92);
+  }
+
+  function rowHtml(entry, idx){
+    const net = entry.netease || {};
+    const cands = entry.candidates || [];
+    const selected = entry.selected_id ? String(entry.selected_id) : "";
+    const status = entry.status || "unmatched";
+    const artists = (net.artists || []).join(" / ") || "未知艺人";
+    let badge;
+    if (selected){
+      const isAuto = status === "matched" && String(entry.suggested_id || "") === selected && !entry.manual;
+      badge = isAuto ? '<span class="badge success">自动匹配</span>' : '<span class="badge selected">已选择</span>';
+    } else if (entry.manual){
+      badge = '<span class="badge neutral">已跳过</span>';
+    } else if (status === "review"){
+      badge = '<span class="badge warning">待确认</span>';
+    } else if (status === "matched"){
+      badge = '<span class="badge success">自动匹配</span>';
+    } else {
+      badge = '<span class="badge neutral">未匹配</span>';
+    }
+    const rowCls = selected ? "is-selected" : (status === "review" ? "is-review" : (status === "unmatched" ? "is-unmatched" : ""));
+
+    let options = "";
+    let placeholder = false;
+    if (!selected && status === "review" && entry.suggested_id && !entry.manual){
+      const sugg = cands.find(function(c){ return String(c.id) === String(entry.suggested_id); });
+      const suggText = sugg ? ("请选择（建议：" + clip(sugg.title, 24) + " — " + clip(sugg.artist, 16) + "）") : "请选择候选版本";
+      options += '<option value="__placeholder__" selected disabled>' + esc(suggText) + '</option>';
+      placeholder = true;
+    }
+    options += '<option value=""' + (!selected && !placeholder ? " selected" : "") + '>不添加</option>';
+    cands.forEach(function(c){
+      const id = String(c.id);
+      options += '<option value="' + esc(id) + '"' + (selected === id ? " selected" : "") + '>' + esc(optionLabel(c)) + '</option>';
+    });
+
+    const query = entry.query || ((net.title || "") + " " + ((net.artists || [])[0] || ""));
+    return '<tr class="' + rowCls + '" data-nid="' + esc(String(net.id)) + '">' +
+      '<td class="col-idx">' + (idx + 1) + '</td>' +
+      '<td class="col-source">' +
+        '<div class="song-title">' + esc(net.title || "（无标题）") + '</div>' +
+        '<div class="song-sub">' + esc(artists) + (net.album ? " · " + esc(net.album) : "") + '</div>' +
+        '<div class="song-meta">' + fmtDuration(net.duration_ms) + ' · 网易云 ID ' + esc(String(net.id || "")) + '</div>' +
+      '</td>' +
+      '<td class="col-match">' +
+        '<div class="match-head">' + badge + '<span class="match-reason">' + esc(entry.reason || "") + '</span></div>' +
+        '<div class="match-controls">' +
+          '<select class="candidate-select" data-nid="' + esc(String(net.id)) + '" aria-label="为《' + esc(net.title || "") + '》选择 Apple Music 版本">' + options + '</select>' +
+          '<button type="button" class="link-btn" data-action="toggle-search">' + (cands.length ? "换词搜索" : "手动搜索") + '</button>' +
+        '</div>' +
+        '<div class="row-search" hidden>' +
+          '<input type="text" class="search-input" value="' + esc(query) + '" placeholder="输入歌名和歌手，例如：晴天 周杰伦" maxlength="160" aria-label="搜索词">' +
+          '<button type="button" class="btn tiny primary" data-action="do-search">搜索</button>' +
+          '<button type="button" class="btn tiny ghost" data-action="close-search">收起</button>' +
+        '</div>' +
+      '</td>' +
+    '</tr>';
+  }
+
+  function fmtDuration(ms){
+    const total = Math.round((Number(ms) || 0) / 1000);
+    if (!total) return "--:--";
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    return (h > 0 ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(s).padStart(2, "0");
+  }
+
+  function renderResultsTable(){
+    if (!P || !P.exists || S.result){ lastTableKey = null; return; }
+    const entries = P.entries || [];
+    const key = loadedRev + "|" + filter + "|" + entries.length;
+    if (key === lastTableKey) return;
+    lastTableKey = key;
+
+    const indexed = entries.map(function(e, i){ return { e: e, i: i }; }).filter(function(x){
+      const e = x.e;
+      if (filter === "all") return true;
+      if (filter === "selected") return !!e.selected_id;
+      if (filter === "review") return e.status === "review" && !e.selected_id;
+      if (filter === "unmatched") return e.status === "unmatched" && !e.selected_id;
+      return e.status === filter;
+    });
+
+    if (!indexed.length){
+      let msg;
+      if (!entries.length) msg = "<b>还没有匹配结果</b>匹配完成后，这里会逐首列出 Apple Music 候选版本。";
+      else if (filter === "review") msg = "<b>没有待确认的歌曲</b>所有已匹配的歌曲都在“自动匹配”里，未匹配的歌曲可以手动搜索。";
+      else if (filter === "unmatched") msg = "<b>没有未匹配的歌曲</b>当前列表里的歌曲都找到了候选。";
+      else if (filter === "selected") msg = "<b>还没有选中任何歌曲</b>可以在“待确认”里逐首选择，或点击“全部采纳建议”。";
+      else msg = "<b>这个筛选条件下没有歌曲</b>换一个筛选标签看看。";
+      els.resultsBody.innerHTML = '<tr><td colspan="3" class="empty-cell">' + msg + '</td></tr>';
+      return;
+    }
+    els.resultsBody.innerHTML = indexed.map(function(x){ return rowHtml(x.e, x.i); }).join("");
+  }
+
+  function renderSuccess(){
+    const r = S.result;
+    if (!r) return;
+    const updated = !r.created;
+    els.successKicker.textContent = updated ? "歌单已更新" : "歌单已创建";
+    els.successTitle.textContent = updated ? "歌曲已写入你的 Apple Music 歌单" : "红心歌曲已搬进 Apple Music";
+    els.successName.textContent = "「" + (r.name || "") + "」";
+    els.successStats.innerHTML =
+      '<div class="stat-box"><b>' + (r.added || 0) + '</b><span>本次写入</span></div>' +
+      '<div class="stat-box"><b>' + (r.already_present || 0) + '</b><span>已存在跳过</span></div>' +
+      '<div class="stat-box"><b>' + (r.not_selected || 0) + '</b><span>未选择/跳过</span></div>';
+    els.successId.innerHTML = 'Apple Music 歌单 ID：<code>' + esc(r.playlist_id || "") + '</code>';
+    els.successLink.href = r.playlist_url || "#";
+    els.btnAgain.disabled = isBusy();
+  }
+
+  /* ------------------------------------------------------------ actions */
+  async function saveAndFetch(){
+    if (isBusy()) return;
+    const payload = { storefront: els.storefront.value, remember: els.remember.checked };
+    if (els.cookie.value.trim()) payload.netease_cookie = els.cookie.value;
+    if (els.appleToken.value.trim()) payload.apple_user_token = els.appleToken.value;
+    els.btnFetch.disabled = true;
+    try {
+      const res = await api("/api/credentials", { method: "POST", body: payload });
+      els.cookie.value = "";
+      els.appleToken.value = "";
+      await absorb(res.state);
+    } catch (e) {
+      toast(e.message, "error", 6500);
+      await refreshAll(false);
+      return;
+    }
+    await startFetchJob();
+  }
+
+  async function startFetchJob(){
+    if (isBusy()) return;
+    try {
+      const res = await api("/api/fetch", { method: "POST", body: {} });
+      if (res.state.job) liveJobId = res.state.job.id;
+      await absorb(res.state);
+    } catch (e) { toast(e.message, "error", 6000); }
+  }
+
+  async function startMatch(refresh){
+    if (isBusy()) return;
+    try {
+      const res = await api("/api/match", { method: "POST", body: { refresh: !!refresh } });
+      if (res.state.job) liveJobId = res.state.job.id;
+      cancelRequestedId = null;
+      await absorb(res.state);
+    } catch (e) { toast(e.message, "error", 6000); }
+  }
+
+  async function forgetAll(){
+    if (isBusy()) return;
+    if (!confirm("确定清除本机保存的账号凭证，并清空当前读取与匹配结果吗？")) return;
+    try {
+      const res = await api("/api/forget", { method: "POST", body: {} });
+      els.cookie.value = ""; els.appleToken.value = "";
+      P = null; loadedRev = -1; lastFetchedStamp = null; lastPendingId = null; lastTableKey = null; filter = "all";
+      await absorb(res.state);
+      toast("已清除本机保存的凭证与当前任务。", "info", 3600);
+    } catch (e) { toast(e.message, "error", 5000); }
+  }
+
+  async function updatePreference(payload, successMessage){
+    if (isBusy()){ render(); return; }
+    try {
+      const res = await api("/api/credentials", { method: "POST", body: payload });
+      await absorb(res.state);
+      if (successMessage) toast(successMessage, "info", 4200);
+    } catch (e) { toast(e.message, "error", 5000); await refreshAll(false); }
+  }
+
+  async function acceptReview(){
+    if (isBusy()) return;
+    try {
+      const res = await api("/api/plan/accept-review", { method: "POST", body: {} });
+      await absorb(res.state);
+      if (res.state.changed > 0) toast("已为 " + res.state.changed + " 首待确认歌曲采纳建议版本。", "success", 3600);
+      else toast("没有需要采纳的待确认歌曲。", "info", 3000);
+    } catch (e) { toast(e.message, "error", 5500); }
+  }
+
+  async function startApply(){
+    if (isBusy()) return;
+    const name = els.playlistName.value.trim();
+    if (!name){ toast("请先填写歌单名称。", "error", 3500); els.playlistName.focus(); return; }
+    const payload = { name: name, description: els.playlistDesc.value.trim() };
+    if (S.pending) payload.playlist_id = S.pending.playlist_id;
+    try {
+      const res = await api("/api/apply", { method: "POST", body: payload });
+      if (res.state.job) liveJobId = res.state.job.id;
+      await absorb(res.state);
+      els.applyProgress.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (e) { toast(e.message, "error", 6500); await refreshAll(false); }
+  }
+
+  async function handleSelectChange(ev){
+    const sel = ev.target.closest("select.candidate-select");
+    if (!sel || isBusy()) return;
+    const value = sel.value;
+    if (value === "__placeholder__") return;
+    const nid = sel.dataset.nid;
+    syncBusy = true; sel.disabled = true;
+    try {
+      const res = await api("/api/plan/entry", { method: "POST", body: { netease_id: nid, selected_id: value || null } });
+      syncBusy = false;
+      await absorb(res.state, { forcePlan: true });
+    } catch (e) {
+      syncBusy = false;
+      toast(e.message, "error", 5500);
+      await refreshAll(true);
+    }
+  }
+
+  async function handleTableClick(ev){
+    const cancel = ev.target.closest('[data-action="close-search"]');
+    if (cancel){
+      const row = cancel.closest("tr"); const box = row.querySelector(".row-search"); box.hidden = true; return;
+    }
+    const toggle = ev.target.closest('[data-action="toggle-search"]');
+    if (toggle){
+      if (isBusy()) return;
+      const row = toggle.closest("tr"); const box = row.querySelector(".row-search"); box.hidden = !box.hidden;
+      if (!box.hidden){ const inp = box.querySelector(".search-input"); inp.focus(); inp.select(); }
+      return;
+    }
+    const btn = ev.target.closest('[data-action="do-search"]');
+    if (btn){
+      if (isBusy()) return;
+      const box = btn.closest(".row-search"); const row = btn.closest("tr"); const inp = box.querySelector(".search-input");
+      const nid = row.dataset.nid;
+      syncBusy = true; btn.disabled = true; const old = btn.textContent; btn.textContent = "搜索中…";
+      try {
+        const res = await api("/api/search", { method: "POST", body: { netease_id: nid, query: inp.value } });
+        syncBusy = false;
+        const count = (res.entry && res.entry.candidates || []).length;
+        await absorb(res.state, { forcePlan: true });
+        if (count > 0) toast("已找到 " + count + " 个候选，请从下拉框选择你要的版本。", "success", 3600);
+        else toast("没有找到候选。可以换一个更短的关键词，例如只留歌名和歌手。", "info", 4200);
+      } catch (e) {
+        syncBusy = false; btn.disabled = false; btn.textContent = old;
+        toast(e.message, "error", 6000);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ events */
+  function bindEvents(){
+    els.btnFetch.addEventListener("click", saveAndFetch);
+    els.btnForget.addEventListener("click", forgetAll);
+    els.btnMatch.addEventListener("click", function(){ startMatch(false); });
+    els.btnRematch.addEventListener("click", function(){
+      if (isBusy()) return;
+      if (confirm("重新匹配会丢弃当前所有匹配候选和手动选择，确定继续吗？")) startMatch(true);
+    });
+    els.btnAccept.addEventListener("click", acceptReview);
+    els.btnApply.addEventListener("click", startApply);
+    els.btnAgain.addEventListener("click", function(){
+      if (isBusy()) return;
+      if (confirm("将重新读取网易云红心歌曲并重新匹配，当前匹配结果会被清空。确定继续吗？")) startFetchJob();
+    });
+    els.remember.addEventListener("change", function(){
+      const checked = els.remember.checked;
+      updatePreference({ remember: checked }, checked ? null : "已关闭“记住凭证”并清除配置文件中保存的凭证；本次会话仍可继续使用。");
+    });
+    els.storefront.addEventListener("change", function(){
+      const hadPlan = !!(S && S.plan && S.plan.exists);
+      const sf = els.storefront.value;
+      updatePreference({ storefront: sf }, hadPlan ? "商店地区已更改，需要重新匹配。" : null);
+    });
+    els.tabs.addEventListener("click", function(ev){
+      const tab = ev.target.closest(".tab"); if (!tab) return;
+      filter = tab.dataset.filter; renderResultsMeta(); renderResultsTable();
+    });
+    els.resultsBody.addEventListener("change", handleSelectChange);
+    els.resultsBody.addEventListener("click", handleTableClick);
+    els.resultsBody.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" && ev.target.classList.contains("search-input")){
+        ev.preventDefault();
+        const btn = ev.target.closest(".row-search").querySelector('[data-action="do-search"]');
+        if (btn) btn.click();
+      }
+    });
+    els.playlistName.addEventListener("input", updateApplyControls);
+    els.playlistDesc.addEventListener("input", updateApplyControls);
+    document.addEventListener("click", async function(ev){
+      const btn = ev.target.closest('[data-action="cancel-job"]');
+      if (!btn || !S || !S.job || S.job.status !== "running") return;
+      cancelRequestedId = S.job.id; btn.disabled = true; btn.textContent = "正在取消…";
+      try {
+        const res = await api("/api/job/cancel", { method: "POST", body: {} });
+        await absorb(res.state);
+      } catch (e) { toast(e.message, "error", 4500); }
+    });
+  }
+
+  async function boot(){
+    bindEvents();
+    try {
+      const data = await api("/api/state");
+      if (data.state.job && data.state.job.status === "running"){ liveJobId = data.state.job.id; schedulePoll(500); }
+      await absorb(data.state, { forcePlan: true });
+    } catch (e) {
+      showOffline(true);
+      toast(e.message, "error", 6000);
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# 运行本项目不需要任何第三方 Python 包，只需要 Python 3.10 或更高版本。
+# 本文件刻意留空，方便 pip install -r requirements.txt 不报错。

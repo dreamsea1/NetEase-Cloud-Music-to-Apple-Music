@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+dist/
+build/
+
+# Local plans can contain your listening history; don't commit them.
+transfer-plan.json
+plan.json
+*.local.json
